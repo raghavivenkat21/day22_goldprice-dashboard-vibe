@@ -1,0 +1,13 @@
+{
+  "name": "gold-price-dashboard",
+  "version": "1.0.0",
+  "description": "A beautiful historical gold price dataset dashboard over the past 30 years",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "fetch": "python scripts/fetch_data.py"
+  },
+  "keywords": ["gold", "dashboard", "data-visualization"],
+  "author": "Antigravity",
+  "license": "ISC"
+}

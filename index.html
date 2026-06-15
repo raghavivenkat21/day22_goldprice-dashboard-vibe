@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAGHAVI'S Gold Price Dashboard (1996 - 2026)</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>🪙</text></svg>">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="An interactive dataset dashboard exploring historical gold prices, returns, seasonality, CAGR, and volatility over the past 30 years (1996 - 2026) with macroeconomic event overlays.">
+    <meta name="keywords" content="gold price, gold dashboard, historical gold price, financial dashboard, data visualization, commodity market, gold seasonality">
+    <meta name="author" content="Antigravity AI">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i data-lucide="gem"></i>
+                    </div>
+                    <span class="logo-text" style="font-size: 17px; letter-spacing: 0.5px;">RAGHAVI'S<span class="gold-dot"> GOLD</span></span>
+                </div>
+                <p class="sidebar-subtitle">Gold Market Analytics</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-target="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Market Overview</span>
+                </button>
+                <button class="nav-item" data-target="heatmap">
+                    <i data-lucide="grid-3x3"></i>
+                    <span>Returns Matrix</span>
+                </button>
+                <button class="nav-item" data-target="timeline">
+                    <i data-lucide="milestone"></i>
+                    <span>Macro Events</span>
+                </button>
+                <button class="nav-item" data-target="explorer">
+                    <i data-lucide="database"></i>
+                    <span>Data Explorer</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="theme-toggle-container">
+                    <span class="toggle-label"><i data-lucide="moon" class="toggle-icon-dark"></i> Theme</span>
+                    <button class="theme-toggle" id="theme-toggle-btn" aria-label="Toggle Theme">
+                        <span class="toggle-slider"></span>
+                    </button>
+                </div>
+                <div class="sidebar-info">
+                    <span class="info-label">Data Range: 1996 - 2026</span>
+                    <span class="info-label">Updates: Real-time API</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Viewport -->
+        <main class="main-content">
+            <!-- Header section -->
+            <header class="top-bar">
+                <div class="header-titles">
+                    <h1 id="page-title">Market Overview</h1>
+                    <p class="header-desc">Analyzing gold spot and futures price datasets over the past 30 years</p>
+                </div>
+                <div class="status-panel">
+                    <div class="data-badge">
+                        <span class="pulse-indicator"></span>
+                        <span id="data-status">Live Futures Data Loaded</span>
+                    </div>
+                    <div class="last-updated">
+                        <i data-lucide="refresh-cw" id="refresh-icon"></i>
+                        <span>As of Jun 15, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content Wrapper -->
+            <div class="content-body">
+                
+                <!-- SECTION 1: MARKET OVERVIEW (DASHBOARD) -->
+                <section id="dashboard" class="content-section active">
+                    <!-- Key Performance Indicators (KPIs) -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card" id="kpi-spot">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Gold Futures Price</span>
+                                <div class="kpi-icon gold-color"><i data-lucide="trending-up"></i></div>
+                            </div>
+                            <div class="kpi-value-container">
+                                <span class="kpi-value" id="val-spot-price">--</span>
+                                <span class="kpi-badge" id="val-spot-change">--</span>
+                            </div>
+                            <div class="kpi-footer">
+                                <span>COMEX Spot Close (USD/oz)</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card" id="kpi-growth">
+                            <div class="kpi-header">
+                                <span class="kpi-title">30-Year Absolute Return</span>
+                                <div class="kpi-icon emerald-color"><i data-lucide="percent"></i></div>
+                            </div>
+                            <div class="kpi-value-container">
+                                <span class="kpi-value" id="val-total-return">--</span>
+                            </div>
+                            <div class="kpi-footer">
+                                <span id="val-growth-dates">Since June 1996</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card" id="kpi-cagr">
+                            <div class="kpi-header">
+                                <span class="kpi-title">30-Year CAGR</span>
+                                <div class="kpi-icon blue-color"><i data-lucide="calculator"></i></div>
+                            </div>
+                            <div class="kpi-value-container">
+                                <span class="kpi-value" id="val-cagr">--</span>
+                            </div>
+                            <div class="kpi-footer">
+                                <span>Compound Annual Growth Rate</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card" id="kpi-ath">
+                            <div class="kpi-header">
+                                <span class="kpi-title">All-Time High (ATH)</span>
+                                <div class="kpi-icon red-color"><i data-lucide="award"></i></div>
+                            </div>
+                            <div class="kpi-value-container">
+                                <span class="kpi-value" id="val-ath-price">--</span>
+                            </div>
+                            <div class="kpi-footer">
+                                <span id="val-ath-date">Recorded --</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card" id="kpi-ytd">
+                            <div class="kpi-header">
+                                <span class="kpi-title">1-Year Return</span>
+                                <div class="kpi-icon"><i data-lucide="calendar"></i></div>
+                            </div>
+                            <div class="kpi-value-container">
+                                <span class="kpi-value" id="val-1yr-return">--</span>
+                                <span class="kpi-badge" id="val-1yr-change">--</span>
+                            </div>
+                            <div class="kpi-footer">
+                                <span>Trailing 12-month return</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Chart Block -->
+                    <div class="chart-card main-chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title-group">
+                                <h2>Interactive Price History</h2>
+                                <span class="chart-subtitle">Compare daily futures (from 2000) with monthly spot (since 1996)</span>
+                            </div>
+                            <div class="chart-controls">
+                                <div class="btn-group data-source-toggle">
+                                    <button class="toggle-btn active" id="btn-daily-data">Daily Futures</button>
+                                    <button class="toggle-btn" id="btn-monthly-data">Monthly Macro</button>
+                                </div>
+                                <div class="btn-group timeframe-selector">
+                                    <button class="tf-btn" data-days="30">1M</button>
+                                    <button class="tf-btn" data-days="180">6M</button>
+                                    <button class="tf-btn" data-days="365">1Y</button>
+                                    <button class="tf-btn" data-days="1825">5Y</button>
+                                    <button class="tf-btn" data-days="3650">10Y</button>
+                                    <button class="tf-btn active" data-days="10950">30Y</button>
+                                    <button class="tf-btn" data-days="all">All</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div id="chart-main-price" class="main-chart"></div>
+                            <div class="chart-loader" id="main-chart-loader">
+                                <div class="spinner"></div>
+                                <p>Loading historical gold dataset...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub charts & Event Spotlight Grid -->
+                    <div class="analytics-row">
+                        <!-- Technical Details -->
+                        <div class="chart-card sub-chart-card">
+                            <div class="chart-header">
+                                <h3>Volume & 50/200 DMA Volatility</h3>
+                            </div>
+                            <div class="chart-container-sub">
+                                <div id="chart-sub-volume"></div>
+                                <div class="chart-loader" id="sub-chart-loader">
+                                    <div class="spinner"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Macro Event Spotlight (Interactive Sidebar-like Card) -->
+                        <div class="chart-card spotlight-card">
+                            <div class="chart-header">
+                                <h3>Macroeconomic Impact Spotlight</h3>
+                                <span class="spotlight-hint"><i data-lucide="info"></i> Click chart markers to view</span>
+                            </div>
+                            <div class="spotlight-body" id="event-spotlight-content">
+                                <div class="spotlight-empty-state">
+                                    <i data-lucide="target" class="pulsing-target"></i>
+                                    <p>Select any event marker on the main chart to analyze historical economic impacts on gold prices.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: MONTHLY RETURNS HEATMAP (RETURNS MATRIX) -->
+                <section id="heatmap" class="content-section">
+                    <div class="section-intro">
+                        <div class="intro-text">
+                            <h2>Monthly Returns Heatmap (%)</h2>
+                            <p>Observe seasonality patterns and historical monthly returns over the last 30 years.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-layout-heatmap">
+                        <div class="heatmap-wrapper card-bg">
+                            <div class="heatmap-scroll">
+                                <table class="heatmap-table" id="matrix-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Year</th>
+                                            <th>Jan</th>
+                                            <th>Feb</th>
+                                            <th>Mar</th>
+                                            <th>Apr</th>
+                                            <th>May</th>
+                                            <th>Jun</th>
+                                            <th>Jul</th>
+                                            <th>Aug</th>
+                                            <th>Sep</th>
+                                            <th>Oct</th>
+                                            <th>Nov</th>
+                                            <th>Dec</th>
+                                            <th class="ytd-col">YTD</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="heatmap-body">
+                                        <!-- Javascript will inject data -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="seasonality-card card-bg">
+                            <h3>Gold Seasonality Analysis</h3>
+                            <p class="seasonality-desc">Average monthly price performance (%) since 1996:</p>
+                            
+                            <div class="seasonality-bar-container" id="seasonality-charts">
+                                <!-- Javascript will inject bar charts -->
+                            </div>
+                            <div class="seasonality-stats">
+                                <div class="stat-row">
+                                    <span>Most Bullish Month</span>
+                                    <strong id="best-month-stat" class="emerald-color">--</strong>
+                                </div>
+                                <div class="stat-row">
+                                    <span>Most Bearish Month</span>
+                                    <strong id="worst-month-stat" class="red-color">--</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: MACRO EVENTS TIMELINE -->
+                <section id="timeline" class="content-section">
+                    <div class="section-intro">
+                        <div class="intro-text">
+                            <h2>Macroeconomic Milestones Timeline</h2>
+                            <p>Gold is historically a safe haven and an inflation hedge. Explore its performance during major economic shocks.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-container" id="macro-timeline-list">
+                        <!-- Javascript will inject timeline nodes -->
+                    </div>
+                </section>
+
+                <!-- SECTION 4: DATA EXPLORER -->
+                <section id="explorer" class="content-section">
+                    <div class="explorer-toolbar card-bg">
+                        <div class="filter-group">
+                            <div class="input-container">
+                                <label for="filter-dataset">Dataset</label>
+                                <select id="filter-dataset">
+                                    <option value="daily">Daily Futures (2000-2026)</option>
+                                    <option value="monthly">Monthly Macro (1996-2026)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-container">
+                                <label for="filter-start-date">Start Date</label>
+                                <input type="date" id="filter-start-date">
+                            </div>
+                            
+                            <div class="input-container">
+                                <label for="filter-end-date">End Date</label>
+                                <input type="date" id="filter-end-date">
+                            </div>
+
+                            <div class="input-container search-container">
+                                <label for="filter-search">Search</label>
+                                <div class="search-input-wrapper">
+                                    <i data-lucide="search" class="search-icon"></i>
+                                    <input type="text" id="filter-search" placeholder="Search date (YYYY-MM)...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="export-group">
+                            <button class="btn btn-primary" id="btn-export-csv">
+                                <i data-lucide="download"></i>
+                                <span>Export Clean CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container card-bg">
+                        <table class="data-table" id="raw-data-table">
+                            <thead>
+                                <tr id="table-headers">
+                                    <!-- Dynamic headers injected by JS -->
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Data rows injected by JS -->
+                            </tbody>
+                        </table>
+                        
+                        <div class="table-loader" id="table-loader" style="display: none;">
+                            <div class="spinner"></div>
+                            <p>Filtering data...</p>
+                        </div>
+                        
+                        <div class="table-empty-state" id="table-empty" style="display: none;">
+                            <i data-lucide="alert-circle"></i>
+                            <p>No records found matching current filters.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <span class="pagination-info" id="pagination-info">Showing -- to -- of -- entries</span>
+                        <div class="pagination-buttons">
+                            <button class="btn btn-secondary" id="btn-page-prev"><i data-lucide="chevron-left"></i> Prev</button>
+                            <div class="pagination-pages" id="pagination-pages">
+                                <!-- Page buttons injected by JS -->
+                            </div>
+                            <button class="btn btn-secondary" id="btn-page-next">Next <i data-lucide="chevron-right"></i></button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Main JS Application script -->
+    <script src="app.js"></script>
+</body>
+</html>
